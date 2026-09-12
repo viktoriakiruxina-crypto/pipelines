@@ -1,0 +1,154 @@
+#include <iostream>
+#include <string>
+#include <sstream>
+
+using namespace std;
+
+struct pipe {
+    string name = "";
+    double l = 0.0;
+    double d = 0.0;
+    bool status = false;
+};
+
+struct station {
+    string name = "";
+    int shop = 0;
+    int active_shop = 0;
+    string class_stantion = ""; 
+};
+
+void input_pipe(pipe& a) {
+    string v;
+    char p;
+    cout << "input name:";
+    getline(cin, a.name);
+
+    while (true) {
+        cout << "input l:";
+        getline(cin, v);
+        stringstream ss(v);
+        if (ss >> a.l && !(ss >> p) && a.l > 0) break;
+    }
+
+    while (true) {
+        cout << "input d:";
+        getline(cin, v);
+        stringstream ss(v);
+        if (ss >> a.d && !(ss >> p) && a.d > 0) break;
+    }
+
+    while (true) {
+        cout << "input status 1 - work, 0 - stop:";
+        getline(cin, v);
+        a.status = (v == "1");
+        if (v == "1" || v == "0") break;
+    }
+
+}
+
+void input_station (station& a) {
+    string v;
+    char p;
+
+    cout << "input name:";
+    getline(cin, a.name);
+
+    while (true) {
+        cout << "input shop:";
+        getline(cin, v);
+        stringstream ss(v);
+        if (ss >> a.shop && !(ss >> p) && a.shop > 0) break;
+    }
+
+    while (true) {
+        cout << "input active shop:";
+        getline(cin, v);
+        stringstream ss(v);
+        if (ss >> a.active_shop && !(ss >> p) && a.active_shop >= 0 && a.active_shop <= a.shop) break;
+    }
+    cout << "input class station:";
+    getline(cin, a.class_stantion);
+}
+
+void print_pipe(pipe& a) {
+    cout << "name:" << a.name;
+    cout << "lenth:" << a.l;
+    cout << "diametr:" << a.d;
+    cout << "status:" << a.status;
+}
+
+void print_station(station& a) {
+    cout << "name:" << a.name;
+    cout << "shop:" << a.shop;
+    cout << "active shop:" << a.active_shop;
+    cout << "class station:" << a.class_stantion;
+}
+
+void print_all(pipe& a, station& b) {
+    cout << "PIPE";
+    cout << "name:" << a.name;
+    cout << "lenth:" << a.l;
+    cout << "diametr:" << a.d;
+    cout << "status:" << a.status;
+
+    cout << "STATION";
+    cout << "name:" << b.name;
+    cout << "shop:" << b.shop;
+    cout << "active shop:" << b.active_shop;
+    cout << "class station:" << b.class_stantion;
+}
+
+void edit_pipe_status(pipe& a) {
+    string v;
+    if (a.status == true) cout << "pipe status: in work" << endl;
+    else cout << "pipe status: stop" << endl;
+    while (true) {
+        cout << "input new status 1 - work, 0 - stop: ";
+        getline(cin, v);
+        if (v == "1") {
+            a.status = true;
+            break;
+        } else if (v == "0") {
+            a.status = false;
+            break;
+        }
+    }
+    if (a.status) {
+        cout << "Status changed to: Working" << endl;
+    } else {
+        cout << "Status changed to: In repair" << endl;
+    }
+}
+
+void edit_station_status(station& a) {
+    string v;
+    if (a.status == true) cout << "pipe status: in work" << endl;
+    else cout << "pipe status: stop" << endl;
+    while (true) {
+        cout << "input new status 1 - work, 0 - stop: ";
+        getline(cin, v);
+        if (v == "1") {
+            a.status = true;
+            break;
+        } else if (v == "0") {
+            a.status = false;
+            break;
+        }
+    }
+    if (a.status) {
+        cout << "Status changed to: Working" << endl;
+    } else {
+        cout << "Status changed to: In repair" << endl;
+    }
+}
+
+int main() {
+    pipe onepipe;
+    station onestation;
+    bool onepipe_status = false;
+    bool onestation_status = false;
+
+    return 0;
+}
+
