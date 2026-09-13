@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
 #include <sstream>
+#include <fstream>
 
 using namespace std;
 
@@ -72,31 +73,31 @@ void input_station (station& a) {
 }
 
 void print_pipe(pipe& a) {
-    cout << "name:" << a.name;
-    cout << "lenth:" << a.l;
-    cout << "diametr:" << a.d;
-    cout << "status:" << a.status;
+    cout << "name:" << a.name << endl;
+    cout << "lenth:" << a.l << endl;
+    cout << "diametr:" << a.d << endl;
+    cout << "status:" << a.status << endl;
 }
 
 void print_station(station& a) {
-    cout << "name:" << a.name;
-    cout << "shop:" << a.shop;
-    cout << "active shop:" << a.active_shop;
-    cout << "class station:" << a.class_stantion;
+    cout << "name:" << a.name << endl;
+    cout << "shop:" << a.shop << endl;
+    cout << "active shop:" << a.active_shop << endl;
+    cout << "class station:" << a.class_stantion << endl;
 }
 
 void print_all(pipe& a, station& b) {
-    cout << "PIPE";
-    cout << "name:" << a.name;
-    cout << "lenth:" << a.l;
-    cout << "diametr:" << a.d;
-    cout << "status:" << a.status;
+    cout << "PIPE" << endl;
+    cout << "name:" << a.name << endl;
+    cout << "lenth:" << a.l << endl;
+    cout << "diametr:" << a.d << endl;
+    cout << "status:" << a.status << endl;
 
-    cout << "STATION";
-    cout << "name:" << b.name;
-    cout << "shop:" << b.shop;
-    cout << "active shop:" << b.active_shop;
-    cout << "class station:" << b.class_stantion;
+    cout << "STATION" << endl;
+    cout << "name:" << b.name << endl;
+    cout << "shop:" << b.shop << endl;
+    cout << "active shop:" << b.active_shop << endl;
+    cout << "class station:" << b.class_stantion << endl;
 }
 
 void edit_pipe_status(pipe& a) {
@@ -124,14 +125,14 @@ void edit_pipe_status(pipe& a) {
 void activation_shop(station& a) {
     if (a.active_shop < a.shop) {
         a.active_shop++;
-        cout << "active shops: " << a.active_shop << "of" << a.shop << endl;
+        cout << "active shops: " << a.active_shop << " of " << a.shop << endl;
     } else cout << "all shops active" << endl;
 }
 
 void stop_shop(station& a) {
     if (a.active_shop > 0) {
         a.active_shop--;
-        cout << "active shops: " << a.active_shop << "of" << a.shop << endl;
+        cout << "active shops: " << a.active_shop << " of " << a.shop << endl;
     } else cout << "no active shops" << endl;  
 }
 
@@ -140,7 +141,7 @@ void edit_station_menu(station& a) {
     while (true) {
         cout << "STATION" << endl;
         cout << "name: " << a.name << endl;
-        cout << "active shops: " << a.active_shop << "of" << a.shop << endl;
+        cout << "active shops: " << a.active_shop << " of " << a.shop << endl;
         cout << "to run shop - 1\nstop shop - 0\nclose - any symbol";
         getline(cin, c);
         if (c == "1") activation_shop(a);
@@ -149,12 +150,81 @@ void edit_station_menu(station& a) {
     }
 }
 
+void save(pipe& a, station& b, bool onepipe_status, bool onestation_status) {
+    ofstream file("pipeline.txt");
+    
+    if (!file.is_open()) {
+        cout << "error" << endl;
+    } else {
+        if (!onepipe_status && !onestation_status) {
+            cout << "nothing save" << endl;
+        } else {
+            if (onepipe_status) {
+                file << "PIPE" << endl;
+                file << a.name << endl;
+                file << a.l << endl;
+                file << a.d << endl;
+                file << a.status << endl;
+            }
+            
+            if (onestation_status) {
+                file << "STATION" << endl;
+                file << b.name << endl;
+                file << b.shop << endl;
+                file << b.active_shop << endl;
+                file << b.class_stantion << endl;
+            }
+            
+            cout << "saved!" << endl;
+        }
+        file.close();
+    }
+}
+
+void read(pipe& a, station& b, bool& onepipe_status, bool& onestation_status) {
+    ifstream file("pipeline.txt");
+    
+    if (!file.is_open()) {
+        cout << "error" << endl;
+    } else {
+        string m;
+        string t;
+        
+        while (getline(file, m)) {
+            if (m == "PIPE") {
+                getline(file, a.name);
+                getline(file, t);
+                a.l = stod(t);
+                getline(file, t);
+                a.d = stod(t);
+                getline(file, t);
+                a.status = (t == "1");
+                onepipe_status = true;
+            }
+            else if (m == "STATION") {
+                getline(file, b.name);
+                getline(file, t);
+                b.shop = stoi(t);
+                getline(file, t);
+                b.active_shop = stoi(t);
+                getline(file, b.class_stantion);
+                onestation_status = true;
+            }
+        }
+        
+        file.close();
+        cout << "read!" << endl;
+    }
+}
+
 int main() {
     pipe onepipe;
     station onestation;
     bool onepipe_status = false;
     bool onestation_status = false;
-
+    while (true) {
+        
+    }
     return 0;
 }
 
