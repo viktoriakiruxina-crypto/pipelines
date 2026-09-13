@@ -121,25 +121,31 @@ void edit_pipe_status(pipe& a) {
     }
 }
 
-void edit_station_status(station& a) {
-    string v;
-    if (a.status == true) cout << "pipe status: in work" << endl;
-    else cout << "pipe status: stop" << endl;
+void activation_shop(station& a) {
+    if (a.active_shop < a.shop) {
+        a.active_shop++;
+        cout << "active shops: " << a.active_shop << "of" << a.shop << endl;
+    } else cout << "all shops active" << endl;
+}
+
+void stop_shop(station& a) {
+    if (a.active_shop > 0) {
+        a.active_shop--;
+        cout << "active shops: " << a.active_shop << "of" << a.shop << endl;
+    } else cout << "no active shops" << endl;  
+}
+
+void edit_station_menu(station& a) {
+    string c;
     while (true) {
-        cout << "input new status 1 - work, 0 - stop: ";
-        getline(cin, v);
-        if (v == "1") {
-            a.status = true;
-            break;
-        } else if (v == "0") {
-            a.status = false;
-            break;
-        }
-    }
-    if (a.status) {
-        cout << "Status changed to: Working" << endl;
-    } else {
-        cout << "Status changed to: In repair" << endl;
+        cout << "STATION" << endl;
+        cout << "name: " << a.name << endl;
+        cout << "active shops: " << a.active_shop << "of" << a.shop << endl;
+        cout << "to run shop - 1\nstop shop - 0\nclose - any symbol";
+        getline(cin, c);
+        if (c == "1") activation_shop(a);
+        else if (c == "0") stop_shop(a);
+        else break;
     }
 }
 
