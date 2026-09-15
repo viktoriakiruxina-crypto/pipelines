@@ -222,8 +222,100 @@ int main() {
     station onestation;
     bool onepipe_status = false;
     bool onestation_status = false;
+    string c;
+    bool l;
+    int f;
     while (true) {
+        cout << "     MENU" << endl;
+        cout << "1 - add pipe" << endl;
+        cout << "2 - add station" << endl;
+        cout << "3 - view all" << endl;
+        cout << "4 - edit pipe status" << endl;
+        cout << "5 - edit station" << endl;
+        cout << "6 - save" << endl;
+        cout << "7 - read" << endl;
+        cout << "0 - exit" << endl;
+        cout << "choose action: ";
         
+        getline(cin, c);
+        l = (c == "1" || c == "2" || c == "3" || c == "4" || c == "5" || c == "6" || c == "7" || c == "0");
+        if (l) {
+            f = stoi(c);
+            switch (f) {
+                case 0:
+                    return 0;
+                case 1:
+                    if (onepipe_status) {
+                        cout << "truba est! overwrite? yes - 1: ";
+                        string a;
+                        getline(cin, a);
+                        if (a == "1") input_pipe(onepipe);
+                  
+                    } else {                   
+                        input_pipe(onepipe);    
+                        onepipe_status = true;  
+                    }
+                    break;
+                case 2:                  
+                    if (onestation_status) {    
+                        cout << "Station est! overwrite? 1 - yes: ";
+                        string a;
+                        getline(cin, a);
+                        if (a == "1") {
+                            input_station(onestation);
+                        }
+                    } else {
+                        input_station(onestation);
+                        onestation_status = true;
+                    }
+                    break;
+
+                case 3:                       
+                    if (!onepipe_status && !onestation_status) {
+                        cout << "nothing to show" << endl;    
+                    } else {
+                        if (onepipe_status) {    
+                            print_pipe(onepipe);
+                        } else {
+                            cout << "no pipe" << endl; 
+                        }
+
+                        if (onestation_status) {
+                            print_station(onestation);
+                        } else {
+                            cout << "no station" << endl; 
+                        }
+                    }
+                    break;
+
+                case 4:
+                    if (onepipe_status) {
+                        edit_pipe_status(onepipe);
+                    } else {
+                        cout << "no pipe" << endl;
+                    }
+                    break;
+
+                case 5:
+                    if (onestation_status) { 
+                        edit_station_menu(onestation);
+                    } else {
+                        cout << "no station" << endl;
+                    }
+                    break;
+
+                case 6:
+                    save(onepipe, onestation, onepipe_status, onestation_status);
+                    break;
+
+                case 7:
+                    read(onepipe, onestation, onepipe_status, onestation_status);
+                    break;
+
+                }
+            }
+
+  
     }
     return 0;
 }
