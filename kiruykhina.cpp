@@ -22,12 +22,13 @@ struct station {
 void input_pipe(pipe& a) {
     string v;
     char p;
-    while (true) {
-    cout << "input name:";
-    getline(cin, a.name);
-    if (a.name != "") {
-        break;
-    }
+    while (true) 
+    {
+        cout << "input name:";
+        getline(cin, a.name);
+        if (a.name != "") {
+            break;
+        }
     }
 
 
@@ -35,7 +36,8 @@ void input_pipe(pipe& a) {
         cout << "input l:";
         getline(cin, v);
         stringstream ss(v);
-        if (ss >> a.l && !(ss >> p) && a.l > 0) break;
+        if (ss >> a.l && !(ss >> p) && a.l > 0) 
+            break;
     }
 
     while (true) {
@@ -65,14 +67,16 @@ void input_station (station& a) {
         cout << "input shop:";
         getline(cin, v);
         stringstream ss(v);
-        if (ss >> a.shop && !(ss >> p) && a.shop > 0) break;
+        if (ss >> a.shop && !(ss >> p) && a.shop > 0) 
+            break;
     }
 
     while (true) {
         cout << "input active shop:";
         getline(cin, v);
         stringstream ss(v);
-        if (ss >> a.active_shop && !(ss >> p) && a.active_shop >= 0 && a.active_shop <= a.shop) break;
+        if (ss >> a.active_shop && !(ss >> p) && a.active_shop >= 0 && a.active_shop <= a.shop) 
+            break;
     }
     cout << "input class station:";
     getline(cin, a.class_stantion);
@@ -94,8 +98,7 @@ void print_station(const station& a) {
 
 void edit_pipe_status(pipe& a) {
     string v;
-    if (a.status == true) cout << "pipe status: in work" << endl;
-    else cout << "pipe status: stop" << endl;
+    if (a.status) cout << (a.status? "working" : "is repair") << endl;
     while (true) {
         cout << "input new status 1 - work, 0 - stop: ";
         getline(cin, v);
@@ -138,6 +141,53 @@ void edit_station_menu(station& a) {
     }
 }
 
+void save_station(station& b, const bool& onestation_status){
+ofstream file("pipeline.txt");
+    
+    if (!file.is_open()) {
+        cout << "error" << endl;
+    } else {
+        if (!onestation_status) {
+            cout << "nothing save in station" << endl;
+        } else {
+            if (onestation_status) {//!!
+                file << "STATION" << endl;
+                file << b.name << endl;
+                file << b.shop << endl;
+                file << b.active_shop << endl;
+                file << b.class_stantion << endl;
+                cout << "saved station!" << endl;
+            }
+
+        }
+        file.close();
+    }
+}
+
+void save_pipe(pipe& a, bool onepipe_status) {
+    ofstream file("pipeline.txt");
+    
+    if (!file.is_open()) {
+        cout << "error" << endl;
+    } else {
+        if (!onepipe_status) {
+            cout << "nothing save in pipe" << endl;
+        } else {
+            if (onepipe_status) {
+                file << "PIPE" << endl;
+                file << a.name << endl;
+                file << a.l << endl;
+                file << a.d << endl;
+                file << a.status << endl;
+                cout << "saved pipe!" << endl;
+            }
+            
+
+        }
+        file.close();
+    }
+}
+
 void save(pipe& a, station& b, bool onepipe_status, bool onestation_status) {
     ofstream file("pipeline.txt");
     
@@ -147,23 +197,8 @@ void save(pipe& a, station& b, bool onepipe_status, bool onestation_status) {
         if (!onepipe_status && !onestation_status) {
             cout << "nothing save" << endl;
         } else {
-            if (onepipe_status) {
-                file << "PIPE" << endl;
-                file << a.name << endl;
-                file << a.l << endl;
-                file << a.d << endl;
-                file << a.status << endl;
-            }
-            
-            if (onestation_status) {
-                file << "STATION" << endl;
-                file << b.name << endl;
-                file << b.shop << endl;
-                file << b.active_shop << endl;
-                file << b.class_stantion << endl;
-            }
-            
-            cout << "saved!" << endl;
+            save_pipe(a, onepipe_status);
+            save_station(b, onestation_status);
         }
         file.close();
     }
