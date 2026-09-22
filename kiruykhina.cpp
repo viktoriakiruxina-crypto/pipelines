@@ -22,8 +22,14 @@ struct station {
 void input_pipe(pipe& a) {
     string v;
     char p;
+    while (true) {
     cout << "input name:";
     getline(cin, a.name);
+    if (a.name != "") {
+        break;
+    }
+    }
+
 
     while (true) {
         cout << "input l:";
@@ -72,32 +78,18 @@ void input_station (station& a) {
     getline(cin, a.class_stantion);
 }
 
-void print_pipe(pipe& a) {
+void print_pipe(const pipe& a) {
     cout << "name:" << a.name << endl;
     cout << "lenth:" << a.l << endl;
     cout << "diametr:" << a.d << endl;
     cout << "status:" << a.status << endl;
 }
 
-void print_station(station& a) {
+void print_station(const station& a) {
     cout << "name:" << a.name << endl;
     cout << "shop:" << a.shop << endl;
     cout << "active shop:" << a.active_shop << endl;
     cout << "class station:" << a.class_stantion << endl;
-}
-
-void print_all(pipe& a, station& b) {
-    cout << "PIPE" << endl;
-    cout << "name:" << a.name << endl;
-    cout << "lenth:" << a.l << endl;
-    cout << "diametr:" << a.d << endl;
-    cout << "status:" << a.status << endl;
-
-    cout << "STATION" << endl;
-    cout << "name:" << b.name << endl;
-    cout << "shop:" << b.shop << endl;
-    cout << "active shop:" << b.active_shop << endl;
-    cout << "class station:" << b.class_stantion << endl;
 }
 
 void edit_pipe_status(pipe& a) {
@@ -115,11 +107,7 @@ void edit_pipe_status(pipe& a) {
             break;
         }
     }
-    if (a.status) {
-        cout << "Status changed to: Working" << endl;
-    } else {
-        cout << "Status changed to: In repair" << endl;
-    }
+    cout << (a.status? "working" : "is repair") << endl;
 }
 
 void activation_shop(station& a) {
@@ -142,7 +130,7 @@ void edit_station_menu(station& a) {
         cout << "STATION" << endl;
         cout << "name: " << a.name << endl;
         cout << "active shops: " << a.active_shop << " of " << a.shop << endl;
-        cout << "to run shop - 1\nstop shop - 0\nclose - any symbol";
+        cout << "to run shop - 1\nstop shop - 0\nclose - any symbol: ";
         getline(cin, c);
         if (c == "1") activation_shop(a);
         else if (c == "0") stop_shop(a);
@@ -182,39 +170,86 @@ void save(pipe& a, station& b, bool onepipe_status, bool onestation_status) {
 }
 
 void read(pipe& a, station& b, bool& onepipe_status, bool& onestation_status) {
+    string f;
+    if (onepipe_status || onestation_status) {
+        cout << "yze est! overwrite? 1 - yes: ";
+        getline(cin, f);
+        if (f != "1") return;
+    }
+
     ifstream file("pipeline.txt");
     
     if (!file.is_open()) {
         cout << "error" << endl;
     } else {
-        string m;
         string t;
-        
-        while (getline(file, m)) {
-            if (m == "PIPE") {
+        char extra;
+        while (getline(file, t)) {
+            if (t == "PIPE") {
                 getline(file, a.name);
                 getline(file, t);
-                a.l = stod(t);
+                stringstream ss(t);
+                if (ss >> a.l && !(ss >> extra)) {
+                } else {
+                    cout << "error!" << endl;
+                    file.close();
+                    return;
+                }
                 getline(file, t);
-                a.d = stod(t);
+                stringstream ss_d(t);
+                if (ss_d >> a.d && !(ss_d >> extra)) {
+                } else {
+                    cout << "error!" << endl;
+                    file.close();
+                    return;
+                }
                 getline(file, t);
                 a.status = (t == "1");
                 onepipe_status = true;
             }
-            else if (m == "STATION") {
+            else if (t == "STATION") {
                 getline(file, b.name);
                 getline(file, t);
-                b.shop = stoi(t);
+                stringstream ss_s(t);
+                if (ss_s >> b.shop && !(ss_s >> extra)) {
+                } else {
+                    cout << "error!" << endl;
+                    file.close();
+                    return;
+                }
                 getline(file, t);
-                b.active_shop = stoi(t);
+                stringstream ss_a(t);
+                if (ss_a >> b.active_shop && !(ss_a >> extra)) {
+                } else {
+                    cout << "error!" << endl;
+                    file.close();
+                    return;
+                }
                 getline(file, b.class_stantion);
                 onestation_status = true;
+
             }
         }
-        
+        if (a.l && b.shop) cout << "read all" << endl;
+        else if (a.l) cout << "read pipe" << endl;
+        else if (b.shop) cout << "read ks" << endl;
+        else if (!a.l && !b.shop) cout << "nothing read" << endl;
         file.close();
-        cout << "read!" << endl;
     }
+}
+
+
+void print_menu() {
+    cout << "     MENU" << endl;
+    cout << "1 - add pipe" << endl;
+    cout << "2 - add station" << endl;
+    cout << "3 - view all" << endl;
+    cout << "4 - edit pipe status" << endl;
+    cout << "5 - edit station" << endl;
+    cout << "6 - save" << endl;
+    cout << "7 - read" << endl;
+    cout << "0 - exit" << endl;
+    cout << "choose action: ";
 }
 
 int main() {
@@ -222,101 +257,93 @@ int main() {
     station onestation;
     bool onepipe_status = false;
     bool onestation_status = false;
-    string c;
-    bool l;
-    int f;
     while (true) {
-        cout << "     MENU" << endl;
-        cout << "1 - add pipe" << endl;
-        cout << "2 - add station" << endl;
-        cout << "3 - view all" << endl;
-        cout << "4 - edit pipe status" << endl;
-        cout << "5 - edit station" << endl;
-        cout << "6 - save" << endl;
-        cout << "7 - read" << endl;
-        cout << "0 - exit" << endl;
-        cout << "choose action: ";
+        print_menu();
+        string v;
+        getline(cin, v);
+        stringstream ss(v);
+        char c, p;
         
-        getline(cin, c);
-        l = (c == "1" || c == "2" || c == "3" || c == "4" || c == "5" || c == "6" || c == "7" || c == "0");
-        if (l) {
-            f = stoi(c);
-            switch (f) {
-                case 0:
-                    return 0;
-                case 1:
-                    if (onepipe_status) {
-                        cout << "truba est! overwrite? yes - 1: ";
-                        string a;
-                        getline(cin, a);
-                        if (a == "1") input_pipe(onepipe);
+        if (!(ss >> c) || (ss >> p)) {
+            cout << "input correctt value" << endl;
+            continue;
+        }
+        
+        switch (c) {
+            case '0':
+                return 0;
+            case '1':
+                if (onepipe_status) {
+                    cout << "truba est! overwrite? yes - 1: ";
+                    string a;
+                    getline(cin, a);
+                    if (a == "1") input_pipe(onepipe);
                   
-                    } else {                   
-                        input_pipe(onepipe);    
-                        onepipe_status = true;  
-                    }
-                    break;
-                case 2:                  
-                    if (onestation_status) {    
-                        cout << "Station est! overwrite? 1 - yes: ";
-                        string a;
-                        getline(cin, a);
-                        if (a == "1") {
-                            input_station(onestation);
-                        }
-                    } else {
-                        input_station(onestation);
-                        onestation_status = true;
-                    }
-                    break;
-
-                case 3:                       
-                    if (!onepipe_status && !onestation_status) {
-                        cout << "nothing to show" << endl;    
-                    } else {
-                        if (onepipe_status) {    
-                            print_pipe(onepipe);
-                        } else {
-                            cout << "no pipe" << endl; 
-                        }
-
-                        if (onestation_status) {
-                            print_station(onestation);
-                        } else {
-                            cout << "no station" << endl; 
-                        }
-                    }
-                    break;
-
-                case 4:
-                    if (onepipe_status) {
-                        edit_pipe_status(onepipe);
-                    } else {
-                        cout << "no pipe" << endl;
-                    }
-                    break;
-
-                case 5:
-                    if (onestation_status) { 
-                        edit_station_menu(onestation);
-                    } else {
-                        cout << "no station" << endl;
-                    }
-                    break;
-
-                case 6:
-                    save(onepipe, onestation, onepipe_status, onestation_status);
-                    break;
-
-                case 7:
-                    read(onepipe, onestation, onepipe_status, onestation_status);
-                    break;
-
+                } else {                    
+                    input_pipe(onepipe);    
+                    onepipe_status = true;  
                 }
-            }
+                break;
+            case '2':                  
+                if (onestation_status) {    
+                    cout << "Station est! overwrite? 1 - yes: ";
+                    string a;
+                    getline(cin, a);
+                    if (a == "1") {
+                        input_station(onestation);
+                    }
+                } else {
+                    input_station(onestation);
+                    onestation_status = true;
+                }
+                break;
 
-  
+            case '3':                       
+                if (!onepipe_status && !onestation_status) {
+                    cout << "nothing to show" << endl;    
+                } else {
+                    if (onepipe_status) {    
+                        print_pipe(onepipe);
+                    } else {
+                        cout << "no pipe" << endl; 
+                    }
+
+                    if (onestation_status) {
+                            print_station(onestation);
+                    } else {
+                            cout << "no station" << endl; 
+                    }
+                }
+                break;
+
+            case '4':
+                if (onepipe_status) {
+                    edit_pipe_status(onepipe);
+                } else {
+                    cout << "no pipe" << endl;
+                }
+                break;
+
+            case '5':
+                if (onestation_status) { 
+                    edit_station_menu(onestation);
+                } else {
+                    cout << "no station" << endl;
+                }
+                break;
+
+            case '6':
+                save(onepipe, onestation, onepipe_status, onestation_status);
+                break;
+
+            case '7':
+                read(onepipe, onestation, onepipe_status, onestation_status);
+                break;
+            default:
+                cout << "input correct value" << endl;
+                break;
+            
+        }
     }
     return 0;
 }
-
