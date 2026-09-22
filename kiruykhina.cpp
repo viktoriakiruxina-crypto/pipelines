@@ -141,67 +141,44 @@ void edit_station_menu(station& a) {
     }
 }
 
-void save_station(station& b, const bool& onestation_status){
-ofstream file("pipeline.txt");
-    
-    if (!file.is_open()) {
-        cout << "error" << endl;
-    } else {
-        if (!onestation_status) {
-            cout << "nothing save in station" << endl;
-        } else {
-            if (onestation_status) {//!!
-                file << "STATION" << endl;
-                file << b.name << endl;
-                file << b.shop << endl;
-                file << b.active_shop << endl;
-                file << b.class_stantion << endl;
-                cout << "saved station!" << endl;
-            }
-
-        }
-        file.close();
-    }
+void save_station(ofstream& file, station& b){
+    file << "STATION" << endl;
+    file << b.name << endl;
+    file << b.shop << endl;
+    file << b.active_shop << endl;
+    file << b.class_stantion << endl;
+    cout << "saved station!" << endl;         
 }
 
-void save_pipe(pipe& a, bool onepipe_status) {
-    ofstream file("pipeline.txt");
-    
-    if (!file.is_open()) {
-        cout << "error" << endl;
-    } else {
-        if (!onepipe_status) {
-            cout << "nothing save in pipe" << endl;
-        } else {
-            if (onepipe_status) {
-                file << "PIPE" << endl;
-                file << a.name << endl;
-                file << a.l << endl;
-                file << a.d << endl;
-                file << a.status << endl;
-                cout << "saved pipe!" << endl;
-            }
-            
-
-        }
-        file.close();
-    }
+void save_pipe(ofstream& file, pipe& a) {
+    file << "PIPE" << endl;
+    file << a.name << endl;
+    file << a.l << endl;
+    file << a.d << endl;
+    file << a.status << endl;
+    cout << "saved pipe!" << endl;
 }
 
 void save(pipe& a, station& b, bool onepipe_status, bool onestation_status) {
     ofstream file("pipeline.txt");
     
     if (!file.is_open()) {
-        cout << "error" << endl;
-    } else {
-        if (!onepipe_status && !onestation_status) {
-            cout << "nothing save" << endl;
-        } else {
-            save_pipe(a, onepipe_status);
-            save_station(b, onestation_status);
-        }
-        file.close();
+        cout << "error!" << endl;
+        return;
     }
+    
+    if (!onepipe_status && !onestation_status) {
+        cout << "nothing  save!" << endl;
+        file.close();
+        return;
+    }
+    
+    if (onepipe_status) 
+    save_pipe(file, a);
+    if (onestation_status) 
+    save_station(file, b);
+    
+    file.close();
 }
 
 void read(pipe& a, station& b, bool& onepipe_status, bool& onestation_status) {
