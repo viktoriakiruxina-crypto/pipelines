@@ -1,5 +1,6 @@
 #include <iostream>
 #include "pipe.h"
+#include "cs.h"
 #include "utils.h"
 
 int main() {
@@ -10,7 +11,14 @@ int main() {
     p.input();
     p.print();
 
-    std::cout << "next pipe id would be: " << Pipe::getNextId() << "\n";
+    std::cout << " CS test\n";
+    CS cs;
+    cs.input();
+    cs.print();
+    cs.startShop();
+    cs.stopShop();
+    cs.stopShop();  
+    cs.print();
 
     writeLog("application finished");
     return 0;
